@@ -10,12 +10,12 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
@@ -39,6 +39,10 @@ public class MainApp extends Application {
     private static final String KEY_FIRST = "first";
     private static final String KEY_AUTOSTART = "autostart";
     private static final String KEY_OVERLAY_IMAGE = "overlayImage";
+
+    String[] presetsUrls = {
+            "https://dv-eq.dns-shop.ru/", "https://mow-eq.dns-shop.ru/", "https://ural-eq.dns-shop.ru/"
+    };
 
     private Path rootDir;
     private Path edgeProfileDir;
@@ -444,22 +448,68 @@ exit $p.ExitCode
     }
 
     private String askUrl() {
-            TextInputDialog dialog = new TextInputDialog();
-            dialog.setTitle("Настройка ссылки");
-            dialog.setHeaderText("Введите ссылку на электронную очередь для вашего дивизиона");
-            dialog.setContentText("URL:");
 
-            Optional<String> result = dialog.showAndWait();
-            if (result.isEmpty()) return null;
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("Настройка ссылки");
+        dialog.setHeaderText("Введите ссылку на электронную очередь для вашего дивизиона");
 
-            String url = result.get().trim();
-            if (url.isEmpty()) return null;
+        ButtonType btnDv = new ButtonType("Дальний Восток", ButtonBar.ButtonData.LEFT);
+        ButtonType btnCen = new ButtonType("Центральный", ButtonBar.ButtonData.LEFT);
+        ButtonType btnUral = new ButtonType("Урал", ButtonBar.ButtonData.LEFT);
+        ButtonType btnOk = new ButtonType("Ввод", ButtonBar.ButtonData.LEFT);
 
-            props.setProperty(KEY_URL, url);
-            props.setProperty(KEY_FIRST, "0");
-            cfgManager.save(props);
+        dialog.getDialogPane().getButtonTypes().addAll(
+                btnDv,
+                btnCen,
+                btnUral,
+                btnOk
+        );
+        dialog.getDialogPane().setStyle(
+                "-fx-button-default: false; " +
+                        "-fx-alignment: center; " +
+                        "-fx-spacing: 10;"
+        );
 
-            return url;
+        TextField customUrlField = new TextField();
+        customUrlField.setPromptText("Введите полный URL");
+
+        VBox content = new VBox(10);
+        content.setPadding(new Insets(10));
+        content.getChildren().addAll(
+                new Label("Выберите вариант или введите свой URL:"),
+                customUrlField
+        );
+        dialog.getDialogPane().setContent(content);
+
+        dialog.setResultConverter(btnType -> {
+            if (btnType.equals(btnDv)) {
+                return presetsUrls[0];
+            } else if (btnType.equals(btnCen)) {
+                return presetsUrls[1];
+            } else if (btnType.equals(btnUral)) {
+                return presetsUrls[2];
+            } else if (btnType.equals(btnOk)) {
+                String customUrl = customUrlField.getText().trim();
+                if (customUrl.isEmpty()) {
+                    UiDialog.showWarningDialog(null, "Ошибка","Выберите один из вариантов или введи свой!", null);
+                    return null;
+                }
+                return customUrl;
+            }
+            return null;
+        });
+
+        Optional<String> result = dialog.showAndWait();
+        if (result.isEmpty()) return null;
+
+        String url = result.get().trim();
+        if (url.isEmpty()) return null;
+
+        props.setProperty(KEY_URL, url);
+        props.setProperty(KEY_FIRST, "0");
+        cfgManager.save(props);
+
+        return url;
     }
 
     private Screen chooseSecondaryOrPrimary() {

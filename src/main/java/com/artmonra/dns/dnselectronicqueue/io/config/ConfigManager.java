@@ -1,4 +1,4 @@
-package com.artmonra.dns.dnselectronicqueue.io;
+package com.artmonra.dns.dnselectronicqueue.io.config;
 
 import java.io.IOException;
 import java.io.InputStream;

@@ -1,7 +1,7 @@
 package com.artmonra.dns.dnselectronicqueue;
 
 import com.artmonra.dns.dnselectronicqueue.edge.EdgeKioskLauncher;
-import com.artmonra.dns.dnselectronicqueue.io.ConfigManager;
+import com.artmonra.dns.dnselectronicqueue.io.config.ConfigManager;
 import com.artmonra.dns.dnselectronicqueue.io.ResourceManager;
 import com.artmonra.dns.dnselectronicqueue.ui.OverlayWindow;
 import com.artmonra.dns.dnselectronicqueue.ui.UiDialog;
@@ -10,8 +10,6 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
@@ -30,19 +28,6 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class MainApp extends Application {
-
-    public static final String APP_DIR = "EQ-Kiosk";
-    private static final String RUN_VALUE_NAME = "AMR-DNS-EQ";
-    private static final String RUN_KEY_HKLM = "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-    private static final String EDGE_PROFILE_NAME = "edge-profile";
-    private static final String KEY_URL = "url";
-    private static final String KEY_FIRST = "first";
-    private static final String KEY_AUTOSTART = "autostart";
-    private static final String KEY_OVERLAY_IMAGE = "overlayImage";
-
-    String[] presetsUrls = {
-            "https://dv-eq.dns-shop.ru/", "https://mow-eq.dns-shop.ru/", "https://ural-eq.dns-shop.ru/"
-    };
 
     private Path rootDir;
     private Path edgeProfileDir;

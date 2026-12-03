@@ -79,8 +79,10 @@ public class MainApp extends Application {
     @Override
     public void start(Stage stage) throws IOException {
 
+        // Отключаем завершение работы JavaFX при всех закрытых окнах
         Platform.setImplicitExit(false);
 
+        // а
         createAppDirs();
         logScreens();
 

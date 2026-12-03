@@ -3,11 +3,9 @@ build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
-model
-resources
 build.gradle.kts.bck
 src/main/java/com/artmonra/dns/dnselectronicqueue/HelloController.java
-installer
+/installer/
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

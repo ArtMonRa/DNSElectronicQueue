@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.artmonra.dns"
-version = "1.2-SNAPSHOT"
+version = "1.2.2"
 
 repositories {
     mavenCentral()
@@ -63,7 +63,7 @@ jlink {
         imageName = "DNS Electronic Queue"
         installerName = "DNS Electronic Queue"
         installerType = "msi"
-        appVersion = "1.2.2"
+        appVersion = project.version.toString()
         vendor = "ArtMonRa"
 
         installerOptions = listOf(

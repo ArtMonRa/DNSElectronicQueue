@@ -1,7 +1,6 @@
 package com.artmonra.dns.dnselectronicqueue.ui;
 
 import com.artmonra.dns.dnselectronicqueue.io.config.ConfigManager;
-import com.artmonra.dns.dnselectronicqueue.io.ResourceManager;
 import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;

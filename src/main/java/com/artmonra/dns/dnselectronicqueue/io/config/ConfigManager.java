@@ -3,53 +3,60 @@ package com.artmonra.dns.dnselectronicqueue.io.config;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.*;
+import java.util.Objects;
 import java.util.Properties;
 
 public class ConfigManager {
-    private static final String CONFIGS_DIR = "configs";
     private static final String APP_CONFIG_FILE_NAME = "config.amrp";
 
     private final Path appConfigPath;
 
-    public ConfigManager(Path rootDir) {
-        appConfigPath = createConfigDir(rootDir);
-    }
+    public ConfigManager(Path configsDir) {
+        // Сразу проверяем npe
+        Objects.requireNonNull(configsDir, "configsDir");
 
-    private Path createConfigDir(Path rootDir) {
-        Path dir = Paths.get(rootDir.toAbsolutePath().toString(), CONFIGS_DIR);
-        try {
-            Files.createDirectories(dir);
-            return dir.resolve(APP_CONFIG_FILE_NAME);
-        } catch (IOException e) {
-            throw new RuntimeException("Can't create config file: ", e);
-        }
+        this.appConfigPath = configsDir.resolve(APP_CONFIG_FILE_NAME);
     }
 
     public Path getConfigPath() {
         return this.appConfigPath;
     }
 
-    public Properties loadOrEmpty() {
-        Properties p = new Properties();
-        if (Files.exists(appConfigPath)) {
-            try (InputStream in = Files.newInputStream(appConfigPath)) {
-                p.load(in);
-            } catch (IOException ignored) {}
+    public Properties loadOrEmpty() throws IOException {
+        Properties props = new Properties();
+
+        // Чтение файла с обработкой причины ошибки.
+        try (InputStream in = Files.newInputStream(appConfigPath)) { props.load(in); }
+        catch (NoSuchFileException e) { return new Properties(); }
+        catch (IllegalArgumentException e) {
+            throw new IOException("Некорректный формат файла конфигурации: " + appConfigPath, e);
         }
-        return p;
+
+        return props;
     }
 
-    public boolean save(Properties props) {
-        try (OutputStream out = Files.newOutputStream(appConfigPath)) {
-            props.store(out, "EQ-Kiosk config");
-            return true;
-        } catch (IOException e) {
-            System.err.println("Can't save data to config: " + e.getMessage());
-            return false;
-        }
+    public void save(Properties props) throws IOException {
+        // В связи с особенностью java надежнее сделать временный файл конфигурации во избежание потери данных
+        Path tempFile = Files.createTempFile(appConfigPath.getParent(), "config-", ".tmp");
+
+        try {
+            // Записываем конфигурацию во временный файл
+            try (OutputStream out = Files.newOutputStream(tempFile)) {
+                props.store(out, "EQ-Kiosk config");
+            }
+
+            // Атомарная замена файла конфигурации
+            Files.move(
+                    tempFile,
+                    appConfigPath,
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE
+            );
+        } finally { Files.deleteIfExists(tempFile); }
     }
 
+    public Path getAppConfigPath() {
+        return this.appConfigPath;
+    }
 }

@@ -1,8 +1,12 @@
 package com.artmonra.dns.dnselectronicqueue;
 
 import com.artmonra.dns.dnselectronicqueue.edge.EdgeKioskLauncher;
+import com.artmonra.dns.dnselectronicqueue.io.AppDirectoriesManager;
 import com.artmonra.dns.dnselectronicqueue.io.config.ConfigManager;
-import com.artmonra.dns.dnselectronicqueue.io.ResourceManager;
+import com.artmonra.dns.dnselectronicqueue.system.windows.ElevatedCommandExecutor;
+import com.artmonra.dns.dnselectronicqueue.system.windows.WindowsAutostart;
+import com.artmonra.dns.dnselectronicqueue.system.windows.WindowsEnvironment;
+import com.artmonra.dns.dnselectronicqueue.system.windows.WindowsRegistry;
 import com.artmonra.dns.dnselectronicqueue.ui.OverlayWindow;
 import com.artmonra.dns.dnselectronicqueue.ui.UiDialog;
 import javafx.animation.Animation;
@@ -29,12 +33,6 @@ import java.util.*;
 
 public class MainApp extends Application {
 
-    private Path rootDir;
-    private Path edgeProfileDir;
-
-    private ConfigManager cfgManager;
-    private ResourceManager resManager;
-
     private EdgeKioskLauncher edge;
     private OverlayWindow overlay;
 
@@ -48,6 +46,13 @@ public class MainApp extends Application {
     private Timeline monitorTimeline;
     private boolean switchPromptActive = false;
     private long promptSuppressUntilMs = 0;
+
+    private AppDirectoriesManager appDirectoriesManager;
+    private ConfigManager cfgManager;
+
+    private WindowsRegistry registry;
+    private ElevatedCommandExecutor executor;
+    private WindowsAutostart autostart;
 
     private void log(String s) {
         try {
@@ -83,7 +88,16 @@ public class MainApp extends Application {
         Platform.setImplicitExit(false);
 
         // а
+        appDirectoriesManager = new AppDirectoriesManager();
+        cfgManager = new ConfigManager(appDirectoriesManager.getConfigsDir());
+
+        registry = new WindowsRegistry();
+        executor = new ElevatedCommandExecutor();
+        autostart = new WindowsAutostart(registry, executor);
+
         createAppDirs();
+
+        // --------- ПЕРЕНОС
         logScreens();
 
         cfgManager = new ConfigManager(rootDir);
@@ -156,6 +170,8 @@ public class MainApp extends Application {
         startMonitorGuard();
 
         stage.hide();
+
+        appDirectoriesManager.
     }
 
     private void startMonitorGuard() {

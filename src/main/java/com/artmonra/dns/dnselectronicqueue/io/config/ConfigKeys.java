@@ -12,5 +12,5 @@ public final class ConfigKeys {
     public static final String KEY_URL = "url";
     public static final String KEY_IS_FIRST_START = "first";
     public static final String KEY_AUTOSTART = "autostart";
-    public static final String KEY_OVERLAY_IMAGE_FILE_NAME = "overlayImage";
+    public static final String KEY_OVERLAY_IMAGE_PATH = "overlayImage";
 }
